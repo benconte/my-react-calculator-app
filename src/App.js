@@ -1,23 +1,109 @@
-import logo from './logo.svg';
+import { useState } from 'react';
 import './App.css';
 
 function App() {
+  const [display, setDisplay] = useState('0');
+  const [previousValue, setPreviousValue] = useState(null);
+  const [operation, setOperation] = useState(null);
+  const [waitingForOperand, setWaitingForOperand] = useState(false);
+
+  const handleNumberClick = (num) => {
+    if (waitingForOperand) {
+      setDisplay(String(num));
+      setWaitingForOperand(false);
+    } else {
+      setDisplay(display === '0' ? String(num) : display + String(num));
+    }
+  };
+
+  const handleDecimalClick = () => {
+    if (waitingForOperand) {
+      setDisplay('0.');
+      setWaitingForOperand(false);
+    } else if (display.indexOf('.') === -1) {
+      setDisplay(display + '.');
+    }
+  };
+
+  const handleOperationClick = (nextOperation) => {
+    const inputValue = parseFloat(display);
+
+    if (previousValue === null) {
+      setPreviousValue(inputValue);
+    } else if (operation) {
+      const currentValue = previousValue || 0;
+      const newValue = performOperation(currentValue, inputValue, operation);
+
+      setDisplay(String(newValue));
+      setPreviousValue(newValue);
+    }
+
+    setWaitingForOperand(true);
+    setOperation(nextOperation);
+  };
+
+  const performOperation = (firstValue, secondValue, operation) => {
+    switch (operation) {
+      case '+':
+        return firstValue + secondValue;
+      case '-':
+        return firstValue - secondValue;
+      case '×':
+        return firstValue * secondValue;
+      case '÷':
+        return secondValue !== 0 ? firstValue / secondValue : 0;
+      default:
+        return secondValue;
+    }
+  };
+
+  const handleEqualsClick = () => {
+    const inputValue = parseFloat(display);
+
+    if (previousValue !== null && operation) {
+      const newValue = performOperation(previousValue, inputValue, operation);
+      setDisplay(String(newValue));
+      setPreviousValue(null);
+      setOperation(null);
+      setWaitingForOperand(true);
+    }
+  };
+
+  const handleClearClick = () => {
+    setDisplay('0');
+    setPreviousValue(null);
+    setOperation(null);
+    setWaitingForOperand(false);
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <div className="calculator">
+        <div className="display">{display}</div>
+        <div className="buttons">
+          <button className="button clear" onClick={handleClearClick}>C</button>
+          <button className="button operation" onClick={() => handleOperationClick('÷')}>÷</button>
+          <button className="button operation" onClick={() => handleOperationClick('×')}>×</button>
+          <button className="button operation" onClick={() => handleOperationClick('-')}>-</button>
+
+          <button className="button" onClick={() => handleNumberClick(7)}>7</button>
+          <button className="button" onClick={() => handleNumberClick(8)}>8</button>
+          <button className="button" onClick={() => handleNumberClick(9)}>9</button>
+          <button className="button operation" onClick={() => handleOperationClick('+')}>+</button>
+
+          <button className="button" onClick={() => handleNumberClick(4)}>4</button>
+          <button className="button" onClick={() => handleNumberClick(5)}>5</button>
+          <button className="button" onClick={() => handleNumberClick(6)}>6</button>
+          <button className="button equals" onClick={handleEqualsClick}>=</button>
+
+          <button className="button" onClick={() => handleNumberClick(1)}>1</button>
+          <button className="button" onClick={() => handleNumberClick(2)}>2</button>
+          <button className="button" onClick={() => handleNumberClick(3)}>3</button>
+          <button className="button" onClick={handleDecimalClick}>.</button>
+
+          <button className="button" onClick={() => handleNumberClick(0)}>0</button>
+        </div>
+      </div>
     </div>
   );
 }
